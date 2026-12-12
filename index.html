@@ -164,11 +164,11 @@ select,input[type=text]{font:inherit;font-size:13px;border:2px solid var(--pink2
     <div class="grp"><h3>Tool</h3>
     <div class="row" id="toolRow">
       <button class="btn sm" data-tool="select">✋ Select</button>
-      <button class="btn sm on" data-tool="pen">Pen</button>
-      <button class="btn sm" data-tool="rainbow">Rainbow</button>
-      <button class="btn sm" data-tool="sparkle">Sparkle</button>
-      <button class="btn sm" data-tool="stamp">Stamp</button>
-      <button class="btn sm" data-tool="erase">Eraser</button>
+      <button class="btn sm on" data-tool="pen">✏️ Pen</button>
+      <button class="btn sm" data-tool="rainbow">🌈 Rainbow</button>
+      <button class="btn sm" data-tool="sparkle">✨ Sparkle</button>
+      <button class="btn sm" data-tool="stamp">⭐ Stamp</button>
+      <button class="btn sm" data-tool="erase">🧽 Eraser</button>
     </div>
     <div class="pal" id="colorPal"></div>
     <div class="slider"><span>Size</span><input type="range" id="size" min="6" max="50" value="16"></div></div>
@@ -397,11 +397,11 @@ $('#shoot').onclick=shoot;
 
 /* ---------- sheet layout + themes ---------- */
 const THEMES=[
- {n:'Soda',c1:'#d4f0ff',c2:'#9ccfff',ac:'#2f98ff',dark:false},
- {n:'Sakura',c1:'#ffd6ec',c2:'#ffa9d3',ac:'#ff4f9f',dark:false},
- {n:'Lavender',c1:'#eadcff',c2:'#c3a8ff',ac:'#8654ff',dark:false},
- {n:'Mint',c1:'#d8ffe9',c2:'#9fe8c4',ac:'#1fb878',dark:false},
- {n:'Night',c1:'#2d1b55',c2:'#120a30',ac:'#ffd84d',dark:true}
+ {n:'Shallows',c1:'#d4eefb',c2:'#7bcef6',ac:'#027ebc',dark:false},
+ {n:'Sand',c1:'#f3eae1',c2:'#e3cba8',ac:'#1f8abe',dark:false},
+ {n:'Shell',c1:'#ffe6d7',c2:'#f7898a',ac:'#bd3c50',dark:false},
+ {n:'Lagoon',c1:'#d9f4ff',c2:'#8ae7d4',ac:'#006577',dark:false},
+ {n:'Deep Sea',c1:'#1f4e78',c2:'#011459',ac:'#ff7638',dark:true}
 ];
 let theme=0,geom=null,sheetReady=false;
 function sheetGeom(kind){
@@ -429,8 +429,8 @@ async function fontsReady(){try{await Promise.race([document.fonts.load(`40px "M
 
 /* ---------- doodle engine ---------- */
 const sheet=$('#sheet'),doodle=$('#doodle'),dctx=doodle.getContext('2d');
-let committed=mk(1,1),cctx=committed.getContext('2d'),actions=[],cur=null,tool='pen',stampK={k:'heart'},color='#ff7f6b';
-const PAL=['#ff7f6b','#ffffff','#ffd84d','#5ad1ff','#9b6bff','#59e08f','#ff7a3d','#2b2b3a'];
+let committed=mk(1,1),cctx=committed.getContext('2d'),actions=[],cur=null,tool='pen',stampK={k:'heart'},color='#ff9683';
+const PAL=['#ff9683','#ffffff','#fed032','#d53207','#f261bc','#e2b5f8','#7bcef6','#027ebc','#1cb193','#01377f'];
 function drawStamp(c,a){
   c.save();c.translate(a.x,a.y);c.rotate(a.rot||0);const s=a.s;c.lineJoin='round';c.lineCap='round';c.fillStyle=a.color;c.strokeStyle='#fff';c.lineWidth=s*.22;
   const finish=()=>{c.stroke();c.fill()};
@@ -508,11 +508,11 @@ function buildUI(){
     b.onclick=()=>{theme=i;$$('#themePal button').forEach(x=>x.classList.toggle('on',x===b));drawSheet()};$('#themePal').appendChild(b)});
   const cp=$('#colorPal');cp.innerHTML='';PAL.forEach((k,i)=>{const b=document.createElement('button');b.style.background=k;if(!i)b.classList.add('on');
     b.onclick=()=>{color=k;$$('#colorPal button').forEach(x=>x.classList.toggle('on',x===b))};cp.appendChild(b)});
-  const ci=document.createElement('input');ci.type='color';ci.value='#ff7f6b';ci.oninput=()=>{color=ci.value;$$('#colorPal button').forEach(x=>x.classList.remove('on'))};cp.appendChild(ci);
+  const ci=document.createElement('input');ci.type='color';ci.value='#ff9683';ci.oninput=()=>{color=ci.value;$$('#colorPal button').forEach(x=>x.classList.remove('on'))};cp.appendChild(ci);
   const sg=$('#stampGrid');sg.innerHTML='';
   [{k:'heart'},{k:'star'},{k:'sparkle'},{k:'flower'},{k:'bow'},{k:'cake'},{k:'balloon'},{k:'partyhat'},...Object.keys(STICKERS).map(k=>({k})),{k:'text',t:'祝1歳'},{k:'text',t:'1さい♡'},{k:'text',t:'おめでとう'},{k:'text',t:'たんじょうび'},{k:'text',t:'すくすく'},{k:'text',t:'だいすき♡'}].forEach((s,i)=>{
     const b=document.createElement('button');b.className='tile'+(s.k==='text'?' txt':'');if(!i)b.classList.add('on');
-    if(s.k==='text')b.textContent=s.t==='DATE'?'date':s.t;else{const c=mk(64,80);drawStamp(c.getContext('2d'),{k:s.k,x:32,y:40,s:24,rot:0,color:'#ff7f6b'});b.appendChild(c)}
+    if(s.k==='text')b.textContent=s.t==='DATE'?'date':s.t;else{const c=mk(64,80);drawStamp(c.getContext('2d'),{k:s.k,x:32,y:40,s:24,rot:0,color:'#ff9683'});b.appendChild(c)}
     b.onclick=()=>{stampK=s;pick(b);setTool('stamp')};sg.appendChild(b)});
   function pick(b){$$('#stampGrid .tile').forEach(x=>x.classList.toggle('on',x===b))}
 }
