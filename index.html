@@ -202,6 +202,9 @@ select,input[type=text]{font:inherit;font-size:13px;border:2px solid var(--pink2
     <div class="slider" hidden><span>Tolerance</span><input type="range" id="tol" min="4" max="90" step="1"></div>
     <div class="slider" hidden><span>Softness</span><input type="range" id="soft" min="2" max="70" step="1"></div>
     <div class="slider" hidden><span>De-spill</span><input type="range" id="spill" min="0" max="1" step=".05"></div></div>
+    <div class="grp"><h3>Dev testing</h3>
+    <button class="btn sm" id="skipShots">⏭ Skip photos → decorate</button>
+    <p class="note">Fills the 4 photos instantly (camera frames if the camera is on, placeholders if not).</p></div>
 </div>
 <button id="setBtn" class="btn" aria-label="Settings" title="Settings" aria-expanded="false">⚙️</button>
 <video id="cam" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0"></video>
@@ -568,6 +571,69 @@ $('#randBg').checked=!!S.randBg;$('#randBg').onchange=e=>{S.randBg=e.target.chec
 /* one-time: make the new image background the default for existing saved settings */
 if(S.bgv!==3){S.bg=0;S.bgv=3;save()}
 buildBgGrid();pickVoice();
+/* dev: skip the countdown and jump straight to decorating with 4 instant photos */
+$('#skipShots').onclick=async()=>{if(busy)return;photos=[];$('#thumbs').innerHTML='';
+  const W=Math.round(720*AR),H=720;
+  for(let i=0;i<4;i++){const c=mk(W,H),x=c.getContext('2d');
+    if(!(stream&&capPipe&&render(capPipe,x,false))){x.drawImage(getBg(W,H),0,0);x.font=`200px ${FONT}`;x.textAlign='center';x.textBaseline='middle';
+      x.lineWidth=24;x.strokeStyle='#fff';x.strokeText(i+1,W/2,H/2);x.fillStyle='#2f8fc4';x.fillText(i+1,W/2,H/2)}
+    photos.push(c)}
+  document.getElementById('setBtn').click();await toDecor()};
+/* soft, slightly silly synth notes while drawing (pen, rainbow, sparkle; eraser stays quiet); respects mute.
+   Notes come from the E major pentatonic scale (E F# G# B C#), the key of the background song, so they blend with it.
+   The song is 128 BPM with its first beat at 0.436 s, so each note waits for the song's next 16th note and lands in time.
+   Pen and sparkle follow the stroke (moving up = higher), rainbow climbs the scale, sparkle plays an octave up. */
+(()=>{/* the music <audio> sits after this script, so look it up when needed */
+  const bgm=()=>document.getElementById('bgm')||{paused:true,muted:false,currentTime:0},SC=[0,2,4,7,9],LO=2,HI=16,SIX=60/128/4,OFF=.436;
+  let step=7,lastSlot=-1,lastT=0,dist=0,dyAcc=0,lp=null,on=false,flav=null,mi=0,home=7;
+  /* each pen color has its own home note (steps up/down the scale from G#) and a little motif it repeats when drawing sideways */
+  const FLAV={'#ff9683':{reg:0,motif:[1,1,-2]},'#ffffff':{reg:4,motif:[3,-2,-1]},'#fed032':{reg:2,motif:[1,2,-3]},'#d53207':{reg:-1,motif:[-1,2,-1]},
+    '#f261bc':{reg:1,motif:[2,-2,1,-1]},'#e2b5f8':{reg:3,motif:[-1,-1,2]},'#7bcef6':{reg:1,motif:[1,-1]},'#027ebc':{reg:-2,motif:[-1,1,1,-1]},
+    '#1cb193':{reg:0,motif:[1,-2,1]},'#01377f':{reg:-4,motif:[1,-1,-1,1]}};
+  const MOTIFS=Object.values(FLAV);
+  /* colors from the custom picker get a flavor picked from their hex value, so the same color always sounds the same */
+  const flavor=c=>FLAV[c]||MOTIFS[[...String(c)].reduce((h,ch)=>h*31+ch.charCodeAt(0)>>>0,7)%MOTIFS.length];
+  const hz=i=>164.81*Math.pow(2,(Math.floor(i/5)*12+SC[i%5])/12);
+  /* seconds to wait so the note lands on the song's next free 16th; null if that 16th already has a note */
+  function wait(){const m=bgm();if(m.paused){const now=performance.now();if(now-lastT<95)return null;lastT=now;return 0}
+    const pos=m.currentTime-OFF,slot=Math.ceil(pos/SIX);if(slot<=lastSlot&&lastSlot-slot<8)return null;/* a big jump back means the song looped */lastSlot=slot;return Math.max(0,slot*SIX-pos)}
+  /* each pen color also has its own soft tone. Only sine/triangle (plus one heavily muffled square), always low-passed
+     with a gentle fade, and higher notes are turned down a little so nothing gets shrill.
+     w wave, h/hg overtone ratio/level, cut(/cutEnd) filter, att/dec fade in/out, glide/gt pitch slide into the note,
+     vib/vd wobble speed/depth, vol loudness */
+  const TONE={coral:{},
+    musicbox:{w:'sine',h:3,hg:.09,cut:1800,att:.004,dec:.8,glide:1,vib:0,vol:.85},
+    kalimba:{w:'sine',h:4,hg:.14,cut:2200,att:.004,dec:.28,glide:.99,gt:.02,vib:0},
+    toot:{w:'square',hg:.1,cut:850,att:.01,dec:.3,glide:.92,vol:.6},
+    boing:{w:'sine',hg:.2,cut:1600,dec:.4,glide:.72,gt:.13,vib:0},
+    dreamy:{w:'sine',h:1.006,hg:.7,cut:1500,att:.05,dec:.75,glide:1,vib:4.5,vd:.008,vol:.7},
+    bubble:{w:'sine',hg:.15,cut:1800,att:.006,dec:.2,glide:.6,gt:.05,vib:0,vol:1.1},
+    flute:{w:'triangle',hg:.1,cut:1300,att:.045,dec:.55,glide:.98,vib:5,vd:.016},
+    pluck:{w:'triangle',hg:.2,cut:2600,cutEnd:500,att:.004,dec:.3,glide:1,vib:0},
+    bass:{w:'sine',hg:.4,cut:1100,dec:.42,glide:.95,vib:0,vol:.95}};
+  const T0={w:'triangle',h:2,hg:.25,cut:1700,cutEnd:0,att:.015,dec:.45,glide:.93,gt:.06,vib:6,vd:.012,vol:1};
+  for(const[k,tone]of Object.entries({'#ff9683':'coral','#ffffff':'musicbox','#fed032':'kalimba','#d53207':'toot','#f261bc':'boing',
+    '#e2b5f8':'dreamy','#7bcef6':'bubble','#027ebc':'flute','#1cb193':'pluck','#01377f':'bass'}))FLAV[k].tone=tone;
+  function note(i,oct,d){if(bgm().muted)return;try{const a=A();if(a.state==='suspended')a.resume();
+    const T={...T0,...TONE[(flav&&flav.tone)||'coral']},t=a.currentTime+d,f=hz(i)*oct,
+      peak=.07*T.vol*Math.min(1.25,Math.pow(400/f,.3)),end=t+T.dec+.05,
+      o=a.createOscillator(),o2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),flt=a.createBiquadFilter(),g2=a.createGain(),g=a.createGain();
+    o.type=T.w;o.frequency.setValueAtTime(f*T.glide,t);o.frequency.exponentialRampToValueAtTime(f,t+T.gt);
+    o2.type='sine';o2.frequency.setValueAtTime(f*T.h*T.glide,t);o2.frequency.exponentialRampToValueAtTime(f*T.h,t+T.gt);g2.gain.value=T.hg;
+    lfo.frequency.value=T.vib||.01;lg.gain.value=T.vib?f*T.vd:0;lfo.connect(lg).connect(o.frequency);
+    flt.type='lowpass';flt.Q.value=.5;flt.frequency.setValueAtTime(T.cut,t);if(T.cutEnd)flt.frequency.exponentialRampToValueAtTime(T.cutEnd,t+T.dec*.6);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+T.att);g.gain.exponentialRampToValueAtTime(.001,t+T.dec);
+    o.connect(flt);o2.connect(g2).connect(flt);flt.connect(g).connect(a.destination);
+    [o,o2,lfo].forEach(x=>{x.start(t);x.stop(end)})}catch(e){}}
+  const drawing=()=>cur&&cur.t==='stroke';
+  const oct=()=>cur.style==='sparkle'?2:1;
+  doodle.addEventListener('pointerdown',e=>{on=drawing();if(!on)return;lp=pt(e);dist=0;dyAcc=0;flav=flavor(cur.color);mi=0;home=step=7+flav.reg;const d=wait();if(d!==null)note(step,oct(),d)});
+  doodle.addEventListener('pointermove',e=>{if(!on||!drawing())return;const p=pt(e),dy=p.y-lp.y;dist+=Math.hypot(p.x-lp.x,dy);dyAcc+=dy;lp=p;
+    if(dist<40)return;const d=wait();if(d===null)return;
+    if(cur.style==='rainbow')step=step>=HI-2?LO+2:step+1;
+    else step+=dyAcc<-10?1:dyAcc>10?-1:Math.abs(step-home)>4?Math.sign(home-step):flav.motif[mi++%flav.motif.length];
+    step=Math.max(LO,Math.min(HI,step));note(step,oct(),d);dist=0;dyAcc=0});
+  const stop=()=>{on=false};doodle.addEventListener('pointerup',stop);doodle.addEventListener('pointercancel',stop)})();
 })();
 </script>
 <audio id="bgm" src="audio/ponponpon.mp3" loop preload="auto"></audio>
