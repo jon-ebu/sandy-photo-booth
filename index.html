@@ -7,27 +7,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{--terracotta:#a8725f;--rust:#b06a43;--burnt:#c98e52;--mustard:#d4b46a;--sage:#96a37c;--blush:#d9a38e;
-  --green:#6f8f55;--green2:#b9cc9c;
-  --pink:var(--green);--pink2:var(--green2);--ink:#2f3d26;--deep:#4d6a3a;--card:rgba(244,248,236,.9)}
+:root{--sand:#f3e4c8;--sand2:#e6cfa3;--sea:#2f8fc4;--sea2:#a9d6ec;--coral:#ff7f6b;--coral2:#e05a45;--terracotta:#d9573f;
+  --pink:var(--sea);--pink2:var(--sea2);--green2:var(--sea2);--ink:#1f3b4d;--deep:#1d5f8a;--card:rgba(255,251,243,.92)}
 *{box-sizing:border-box}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;color:var(--ink);font-family:"M PLUS Rounded 1c",system-ui,sans-serif;
-  background:#a9c98a}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(255,255,255,.6) 2px,transparent 3px) 0 0/30px 30px}
+  background:var(--sand)}
+/* little ~ wave squiggles drifting slowly with the current; the drift is exactly one tile so it loops seamlessly */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='80'%3E%3Cg fill='none' stroke='white' stroke-opacity='.6' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M10 22q8-9 16 0t16 0t16 0'/%3E%3Cpath d='M80 62q8-9 16 0t16 0t16 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/140px 80px;
+  animation:waves 24s linear infinite}
+@keyframes waves{to{background-position:140px 0}}
 /* background slowly cycles through the theme palette (more saturated tints); the gradient ends on its start color so it loops seamlessly */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(90deg,#a9c98a,#86b874,#c3d47c,#e6c35a,#9cc58c,#e6a58c,#a9c98a) 0 0/200% 100% repeat-x;
-  animation:bgcycle 30s linear infinite}
-@keyframes bgcycle{to{background-position:200% 0}}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),
+    linear-gradient(90deg,#ecd5a8,#9fd6ee,#5fb0dc,#f6efe2,#ffab98,#7cc4e4,#ecd5a8) 0 0/300% 100% repeat-x;
+  animation:bgcycle 22s linear infinite}
+@keyframes bgcycle{to{background-position:0 0,150% 0}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 header{text-align:center;padding:8px 10px 0;flex:none}
 h1{margin:0;font-family:"Mochiy Pop One","M PLUS Rounded 1c",sans-serif;font-size:28px;letter-spacing:2px;color:#fff;
-  -webkit-text-stroke:7px var(--pink);paint-order:stroke fill;text-shadow:0 4px 0 rgba(77,106,58,.35)}
+  -webkit-text-stroke:7px var(--pink);paint-order:stroke fill;text-shadow:0 4px 0 rgba(29,95,138,.35)}
 h1 small{font-size:15px;-webkit-text-stroke:0;color:var(--pink);text-shadow:none;margin-left:8px}
 .stage{display:none;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:nowrap;padding:10px 20px 14px;flex:1;min-height:0}
 .stage.active{display:flex}
-.viewport{position:relative;border:6px solid #fff;border-radius:28px;overflow:hidden;background:#222;box-shadow:0 10px 30px rgba(60,85,45,.3);line-height:0}
-#live{display:block;width:min(calc(100vw - 400px),calc((100dvh - 190px)*var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778);background:#f1f5e9}
+.viewport{position:relative;border:6px solid #fff;border-radius:28px;overflow:hidden;background:#222;box-shadow:0 10px 30px rgba(30,80,110,.3);line-height:0}
+#live{display:block;width:min(calc(100vw - 400px),calc((100dvh - 190px)*var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778);background:#eef7fb}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Mochiy Pop One",sans-serif;font-size:190px;line-height:1;color:#fff;
   -webkit-text-stroke:14px var(--pink);paint-order:stroke fill;pointer-events:none}
 #count.pop{animation:pop .5s ease-out}
@@ -38,12 +42,12 @@ h1 small{font-size:15px;-webkit-text-stroke:0;color:var(--pink);text-shadow:none
 #msg{position:absolute;left:0;right:0;top:12px;text-align:center;font-weight:800;font-size:22px;color:#fff;line-height:1.2;
   -webkit-text-stroke:6px var(--pink);paint-order:stroke fill;pointer-events:none}
 #intro{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center;
-  line-height:1.5;background:linear-gradient(160deg,rgba(228,238,214,.96),rgba(207,222,189,.96))}
+  line-height:1.5;background:linear-gradient(160deg,rgba(253,248,239,.96),rgba(206,234,246,.96))}
 #intro p{margin:0;max-width:320px;font-size:14px}
 #intro .err{color:var(--terracotta);font-weight:800}
 #thumbs{display:flex;gap:8px;margin-top:10px;justify-content:center;min-height:70px}
 #thumbs canvas{height:70px;width:auto;border:3px solid #fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.panel{flex:1 1 0;min-width:0;max-width:760px;max-height:100%;overflow:auto;columns:2 250px;column-gap:18px;background:var(--card);border:3px solid #fff;border-radius:24px;padding:14px 16px;box-shadow:0 8px 24px rgba(60,85,45,.2)}
+.panel{flex:1 1 0;min-width:0;max-width:760px;max-height:100%;overflow:auto;columns:2 250px;column-gap:18px;background:var(--card);border:3px solid #fff;border-radius:24px;padding:14px 16px;box-shadow:0 8px 24px rgba(30,80,110,.2)}
 .panel h3{margin:0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--pink)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
@@ -52,7 +56,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .btn{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;font-size:14px;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--green2);cursor:pointer}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--green2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:linear-gradient(#96b06f,var(--green));color:#fff;box-shadow:0 4px 0 var(--deep);font-size:18px;padding:14px 20px}
+.btn.primary{background:linear-gradient(#ff9d8c,var(--coral));color:#fff;box-shadow:0 4px 0 var(--coral2);font-size:18px;padding:14px 20px}
 .btn.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--deep)}
 .btn.sm{padding:6px 12px;font-size:12px}
 .swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--pink2)}
@@ -67,7 +71,7 @@ input[type=range]{width:100%;accent-color:var(--pink)}
 .pal button.on{box-shadow:0 0 0 3px var(--ink)}
 .pal input[type=color]{width:32px;height:32px;border:0;padding:0;background:none}
 select,input[type=text]{font:inherit;font-size:13px;border:2px solid var(--pink2);border-radius:10px;padding:6px 8px;background:#fff;color:var(--ink);min-width:0}
-.sheetWrap{position:relative;display:inline-block;line-height:0;border-radius:6px;box-shadow:0 10px 30px rgba(60,85,45,.35)}
+.sheetWrap{position:relative;display:inline-block;line-height:0;border-radius:6px;box-shadow:0 10px 30px rgba(30,80,110,.35)}
 .sheetWrap{flex:none}
 #sheet{display:block;max-height:calc(100dvh - 104px);max-width:100%}
 #doodle{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -393,8 +397,8 @@ $('#shoot').onclick=shoot;
 
 /* ---------- sheet layout + themes ---------- */
 const THEMES=[
- {n:'Sakura',c1:'#ffd6ec',c2:'#ffa9d3',ac:'#ff4f9f',dark:false},
  {n:'Soda',c1:'#d4f0ff',c2:'#9ccfff',ac:'#2f98ff',dark:false},
+ {n:'Sakura',c1:'#ffd6ec',c2:'#ffa9d3',ac:'#ff4f9f',dark:false},
  {n:'Lavender',c1:'#eadcff',c2:'#c3a8ff',ac:'#8654ff',dark:false},
  {n:'Mint',c1:'#d8ffe9',c2:'#9fe8c4',ac:'#1fb878',dark:false},
  {n:'Night',c1:'#2d1b55',c2:'#120a30',ac:'#ffd84d',dark:true}
@@ -425,8 +429,8 @@ async function fontsReady(){try{await Promise.race([document.fonts.load(`40px "M
 
 /* ---------- doodle engine ---------- */
 const sheet=$('#sheet'),doodle=$('#doodle'),dctx=doodle.getContext('2d');
-let committed=mk(1,1),cctx=committed.getContext('2d'),actions=[],cur=null,tool='pen',stampK={k:'heart'},color='#ff4fa3';
-const PAL=['#ff4fa3','#ffffff','#ffd84d','#5ad1ff','#9b6bff','#59e08f','#ff7a3d','#2b2b3a'];
+let committed=mk(1,1),cctx=committed.getContext('2d'),actions=[],cur=null,tool='pen',stampK={k:'heart'},color='#ff7f6b';
+const PAL=['#ff7f6b','#ffffff','#ffd84d','#5ad1ff','#9b6bff','#59e08f','#ff7a3d','#2b2b3a'];
 function drawStamp(c,a){
   c.save();c.translate(a.x,a.y);c.rotate(a.rot||0);const s=a.s;c.lineJoin='round';c.lineCap='round';c.fillStyle=a.color;c.strokeStyle='#fff';c.lineWidth=s*.22;
   const finish=()=>{c.stroke();c.fill()};
@@ -436,6 +440,22 @@ function drawStamp(c,a){
   else if(a.k==='sparkle'){c.beginPath();sparklePath(c,0,0,s);finish()}
   else if(a.k==='flower'){c.beginPath();flowerPath(c,0,0,s*.95);finish();c.beginPath();c.arc(0,0,s*.2,0,7);c.fillStyle='#ffd84d';c.lineWidth=s*.08;c.stroke();c.fill()}
   else if(a.k==='bow'){c.beginPath();bowPath(c,0,0,s*.9);finish();c.beginPath();c.arc(0,0,s*.2,0,7);c.lineWidth=s*.1;c.stroke();c.fill()}
+  else if(a.k==='cake'){const Y='#ffd84d';
+    c.lineWidth=s*.12;c.fillStyle=Y;roundRect(c,-s*.09,-s*.72,s*.18,s*.5,s*.05);finish();
+    c.fillStyle='#ff9a3c';c.beginPath();c.moveTo(0,-s*1.02);c.quadraticCurveTo(s*.17,-s*.82,0,-s*.74);c.quadraticCurveTo(-s*.17,-s*.82,0,-s*1.02);c.fill();
+    c.lineWidth=s*.22;c.fillStyle=a.color;roundRect(c,-s*.85,-s*.25,s*1.7,s*.98,s*.16);finish();
+    c.fillStyle='#fff';c.beginPath();c.moveTo(-s*.85,-s*.1);c.lineTo(-s*.85,-s*.25+s*.1);c.arcTo(-s*.85,-s*.25,-s*.7,-s*.25,s*.15);c.lineTo(s*.7,-s*.25);c.arcTo(s*.85,-s*.25,s*.85,-s*.1,s*.15);c.lineTo(s*.85,-s*.05);
+    for(let i=4;i>=0;i--){const x=-s*.85+i*s*.34;c.arc(x+s*.17,-s*.05,s*.17,0,Math.PI,false)}c.closePath();c.fill();
+    [[-.5,.35,'#ffd84d'],[0,.5,'#fff'],[.45,.3,'#ffd84d'],[-.15,.25,'#fff'],[.5,.58,'#fff']].forEach(([x,y,f])=>{c.fillStyle=f;c.beginPath();c.arc(x*s,y*s,s*.07,0,7);c.fill()})}
+  else if(a.k==='balloon'){
+    c.lineWidth=s*.07;c.strokeStyle='#fff';c.beginPath();c.moveTo(0,s*.62);c.bezierCurveTo(s*.25,s*.8,-s*.25,s*.9,s*.05,s*1.08);c.stroke();
+    c.lineWidth=s*.22;c.beginPath();c.moveTo(0,s*.52);c.lineTo(s*.13,s*.7);c.lineTo(-s*.13,s*.7);c.closePath();finish();
+    c.beginPath();c.ellipse(0,-s*.18,s*.62,s*.76,0,0,7);finish();
+    c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-s*.27,-s*.45,s*.12,s*.22,.5,0,7);c.fill()}
+  else if(a.k==='partyhat'){
+    c.beginPath();c.moveTo(0,-s*.8);c.lineTo(s*.62,s*.72);c.quadraticCurveTo(0,s*.92,-s*.62,s*.72);c.closePath();finish();
+    c.save();c.clip();c.fillStyle='#fff';[[-.1,-.3],[.18,.1],[-.25,.3],[.3,.55],[-.05,.6]].forEach(([x,y])=>{c.beginPath();c.arc(x*s,y*s,s*.09,0,7);c.fill()});c.restore();
+    c.lineWidth=s*.12;c.fillStyle='#ffd84d';c.beginPath();c.arc(0,-s*.88,s*.2,0,7);finish()}
   else if(STICKERS[a.k]){const im=STICKERS[a.k];if(im.complete&&im.naturalWidth){const h=s*2.6,w=h*im.naturalWidth/im.naturalHeight;c.imageSmoothingEnabled=!a.k.startsWith('pixel-');c.drawImage(im,-w/2,-h/2,w,h)}}
   c.restore()}
 /* picture stickers (img/stickers/*.png, transparent background, keep their own colors) */
@@ -464,7 +484,7 @@ function hitStamp(p){for(let i=actions.length-1;i>=0;i--){const a=actions[i];if(
 function refresh(){dctx.clearRect(0,0,doodle.width,doodle.height);dctx.drawImage(committed,0,0);if(cur)drawAction(dctx,cur);
   if(sel&&actions.includes(sel)){const[hw,hh]=stampBox(sel),pad=10;dctx.save();dctx.translate(sel.x,sel.y);dctx.rotate(sel.rot||0);dctx.lineWidth=5;
     dctx.setLineDash([14,10]);dctx.strokeStyle='#fff';dctx.strokeRect(-hw-pad,-hh-pad,2*(hw+pad),2*(hh+pad));
-    dctx.lineDashOffset=12;dctx.strokeStyle='#4d6a3a';dctx.strokeRect(-hw-pad,-hh-pad,2*(hw+pad),2*(hh+pad));dctx.restore()}}
+    dctx.lineDashOffset=12;dctx.strokeStyle='#1d5f8a';dctx.strokeRect(-hw-pad,-hh-pad,2*(hw+pad),2*(hh+pad));dctx.restore()}}
 function select(a){sel=a;$('#selGrp').hidden=!a;if(a){$('#selSize').value=Math.round(a.s);$('#selRot').value=Math.round((a.rot||0)*180/Math.PI)}refresh()}
 function undo(){if(!hist.length)return;actions=JSON.parse(hist.pop());select(null);rebuild()}
 function delSel(){if(!sel)return;snap();actions=actions.filter(a=>a!==sel);select(null);rebuild()}
@@ -488,11 +508,11 @@ function buildUI(){
     b.onclick=()=>{theme=i;$$('#themePal button').forEach(x=>x.classList.toggle('on',x===b));drawSheet()};$('#themePal').appendChild(b)});
   const cp=$('#colorPal');cp.innerHTML='';PAL.forEach((k,i)=>{const b=document.createElement('button');b.style.background=k;if(!i)b.classList.add('on');
     b.onclick=()=>{color=k;$$('#colorPal button').forEach(x=>x.classList.toggle('on',x===b))};cp.appendChild(b)});
-  const ci=document.createElement('input');ci.type='color';ci.value='#ff4fa3';ci.oninput=()=>{color=ci.value;$$('#colorPal button').forEach(x=>x.classList.remove('on'))};cp.appendChild(ci);
+  const ci=document.createElement('input');ci.type='color';ci.value='#ff7f6b';ci.oninput=()=>{color=ci.value;$$('#colorPal button').forEach(x=>x.classList.remove('on'))};cp.appendChild(ci);
   const sg=$('#stampGrid');sg.innerHTML='';
-  [{k:'heart'},{k:'star'},{k:'sparkle'},{k:'flower'},{k:'bow'},...Object.keys(STICKERS).map(k=>({k})),{k:'text',t:'ズッ友'},{k:'text',t:'kawaii'},{k:'text',t:'BFF'},{k:'text',t:'LOVE'},{k:'text',t:'ちゅ♡'},{k:'text',t:'DATE'}].forEach((s,i)=>{
+  [{k:'heart'},{k:'star'},{k:'sparkle'},{k:'flower'},{k:'bow'},{k:'cake'},{k:'balloon'},{k:'partyhat'},...Object.keys(STICKERS).map(k=>({k})),{k:'text',t:'祝1歳'},{k:'text',t:'1さい♡'},{k:'text',t:'おめでとう'},{k:'text',t:'たんじょうび'},{k:'text',t:'すくすく'},{k:'text',t:'だいすき♡'}].forEach((s,i)=>{
     const b=document.createElement('button');b.className='tile'+(s.k==='text'?' txt':'');if(!i)b.classList.add('on');
-    if(s.k==='text')b.textContent=s.t==='DATE'?'date':s.t;else{const c=mk(64,80);drawStamp(c.getContext('2d'),{k:s.k,x:32,y:40,s:24,rot:0,color:'#ff6fae'});b.appendChild(c)}
+    if(s.k==='text')b.textContent=s.t==='DATE'?'date':s.t;else{const c=mk(64,80);drawStamp(c.getContext('2d'),{k:s.k,x:32,y:40,s:24,rot:0,color:'#ff7f6b'});b.appendChild(c)}
     b.onclick=()=>{stampK=s;pick(b);setTool('stamp')};sg.appendChild(b)});
   function pick(b){$$('#stampGrid .tile').forEach(x=>x.classList.toggle('on',x===b))}
 }
